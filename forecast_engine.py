@@ -68,6 +68,12 @@ class TimesFMForecastEngine:
         # Baseline projection without shock for counterfactual comparison
         baseline_proj = base_val * (1 + 0.015 * np.sin(0.3 * t) + 0.005 * t)
 
+        # Managed policy intervention trajectory (active countermeasures accelerate containment)
+        policy_decay = decay_rate * 2.2
+        policy_shift = equilibrium_shift * 0.4
+        policy_p50 = base_val * (1 + policy_shift + ((shock_pct / 100.0) - policy_shift) * np.exp(-policy_decay * t))
+        policy_p50 = np.maximum(policy_p50, 0.0)
+
         # TimesFM continuous quantiles: p10 (optimistic containment) & p90 (extreme tail risk)
         uncertainty_spread = (np.sqrt(t) * 0.04 * abs(shock_pct) / 100.0) * base_val
         p10 = np.maximum(p50 - uncertainty_spread, 0.0)
@@ -89,6 +95,7 @@ class TimesFMForecastEngine:
                 "p10": round(float(p10[i]), 2),
                 "p50": round(float(p50[i]), 2),
                 "p90": round(float(p90[i]), 2),
+                "managed_policy": round(float(policy_p50[i]), 2),
                 "baseline": round(float(baseline_proj[i]), 2),
             }
             for i, step in enumerate(t)

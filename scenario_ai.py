@@ -196,6 +196,16 @@ def _synthesize_heuristic(query: str) -> dict:
             "horizon_unit": h_unit
         },
         "dimensions": dims,
+        "causal_cascade": [
+            {"tier": "1st-Order Immediate", "focus": "Direct Physical Shock", "detail": f"Sudden shock deflection in {metric_name} triggers frontline strain and emergency sensor alerts within 0-72 hours."},
+            {"tier": "2nd-Order Systemic", "focus": "Institutional & Market Friction", "detail": "Regulatory friction, supply chain substitution bottlenecks, and localized capital re-allocations take effect over 30 days."},
+            {"tier": "3rd-Order Structural", "focus": "Geopolitical & Macro Equilibrium", "detail": "Permanent shifts in cross-border diplomacy, strategic state reserves, and technological paradigms settle into a new baseline over 1-3 years."}
+        ],
+        "stakeholders": [
+            {"actor": "Sovereign Regulators", "posture": "Defensive / Interventionist", "tactical_move": "Enact emergency executive decrees and deploy capital reserves.", "tail_risk": "Regulatory overreach leading to economic deadweight loss."},
+            {"actor": "Market & Industry", "posture": "Adaptive / Arbitrage", "tactical_move": "Re-hedge supply exposures and pass cost inflations downstream.", "tail_risk": "Insolvency cascades among unhedged mid-tier operators."},
+            {"actor": "Geopolitical Neighbors", "posture": "Opportunistic / Friction", "tactical_move": "Adjust bilateral trade terms and enforce border transit curbs.", "tail_risk": "Escalation into diplomatic standoffs or multilateral sanctions."}
+        ],
         "timeline_phases": [
             {"phase": "T+0 to T+72h", "action": "Shock propagation: Immediate sensor detection and frontline containment orders."},
             {"phase": "T+30 Days", "action": "Systemic friction: Policy interventions encounter institutional inertia and market adjustments."},
