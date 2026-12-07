@@ -58,7 +58,9 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ```
 
-### 2. Configure (Optional)
+### 2. Configure (Zero API Key Needed!)
+
+AskMeAnything connects to local open-source models via Ollama (`qwen2.5:7b`, `llama3.2`, etc.) with **0 API keys required**. 
 
 Copy `.env.example` to `.env`:
 
@@ -66,16 +68,14 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-If you have a free Google Gemini key or local OmniRoute:
+Default settings in `.env`:
 ```env
-# Optional: Free Gemini API Key from Google AI Studio
-GEMINI_API_KEY=your_gemini_key
-
-# Optional: Local OmniRoute (already default if running on port 20129)
-OMNIROUTE_URL=http://localhost:20129/v1
+# Free Open Source Model (Zero API keys)
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:7b
 ```
 
-*Note: If no API key is provided, AskMeAnything automatically engages its built-in adaptive semantic engine—no crashes, no missing keys.*
+*Note: If Ollama is not installed or unreachable, AskMeAnything automatically engages its built-in open-source semantic intelligence engine—no API keys to sign up for, no credit card, no tokens to buy.*
 
 ### 3. Launch
 

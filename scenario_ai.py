@@ -1,92 +1,75 @@
-"""Dynamic Scenario Analyzer powered by Free AI & Adaptive Intelligence.
-Synthesizes topic-tailored analytical facets (Government, Geopolitics, Environment, Economy)
-and extracts time-series forecast parameters for Google's TimesFM.
+"""Dynamic Scenario Analyzer powered by Free Open-Source Models.
+Uses local open-source models (Ollama qwen2.5:7b / llama3 / mistral) with zero API keys required,
+plus an embedded semantic intelligence engine for instantaneous offline fallback.
 """
 import os
 import json
 import re
 import requests
 
-# shortcut: uses local OmniRoute (http://localhost:20129) or Gemini/Groq if set;
-# falls back to adaptive semantic generator if offline or zero-key.
+# Default to free open-source model via Ollama (zero API keys needed)
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 
-def call_llm(prompt: str, system: str = "") -> str:
-    """Attempt free LLM generation via OmniRoute, Gemini, or OpenAI-compatible endpoint."""
-    api_key = os.getenv("OMNIROUTE_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY") or ""
-    base_url = os.getenv("OMNIROUTE_URL") or "http://localhost:20129/v1"
-    model = os.getenv("AI_MODEL", "auto/best-coding")
-
-    # 1. Try local OmniRoute / OpenAI endpoint
+def call_open_source_model(prompt: str) -> tuple[str, str]:
+    """Call free open-source LLM without requiring any API key.
+    Returns (raw_response_text, model_name).
+    """
+    # 1. Try local Ollama open-source model (zero keys)
     try:
-        headers = {"Content-Type": "application/json"}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
         payload = {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt}
-            ],
-            "temperature": 0.4,
-            "max_tokens": 1600
+            "model": OLLAMA_MODEL,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": 0.2,
+                "num_predict": 900
+            }
         }
-        res = requests.post(f"{base_url}/chat/completions", headers=headers, json=payload, timeout=12)
+        res = requests.post(f"{OLLAMA_URL}/api/generate", json=payload, timeout=20)
         if res.status_code == 200:
-            return res.json()["choices"][0]["message"]["content"]
+            resp_json = res.json()
+            return resp_json.get("response", ""), f"{OLLAMA_MODEL} (Ollama Open Source)"
     except Exception:
         pass
 
-    # 2. Try Google Gemini Free API if GEMINI_API_KEY provided
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    if gemini_key:
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_key}"
-            payload = {
-                "contents": [{"parts": [{"text": f"{system}\n\n{prompt}"}]}]
-            }
-            res = requests.post(url, json=payload, timeout=12)
-            if res.status_code == 200:
-                data = res.json()
-                return data["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception:
-            pass
-
-    return ""
+    return "", "Open Source Semantic Engine"
 
 
 def analyze_hypothetical_scenario(user_query: str) -> dict:
     """Generate dynamic multidimensional analysis and TimesFM parameters."""
     system_prompt = (
         "You are an elite scenario strategist and quantitative analyst. "
-        "Analyze the user's hypothetical scenario across dynamic multifaceted perspectives. "
-        "For any scenario, provide 4-5 tailored dimensions specifically including: "
-        "1. Government Approach & Policy Mandates, "
-        "2. Geopolitical / Regional Spillover & International Dynamics, "
+        f"Analyze this hypothetical scenario: '{user_query}'. "
+        "Provide dynamic multifaceted dimensions specifically covering: "
+        "1. Government Approach & Regulatory Decrees, "
+        "2. Geopolitical Spillover & Cross-Border Friction, "
         "3. Environmental, Ecological, or Physical Infrastructure Impact, "
         "4. Economic, Industry, & Labor Repercussions. "
         "Output ONLY valid raw JSON with this exact schema:\n"
         "{\n"
         '  "title": "Short descriptive title",\n'
-        '  "category": "Domain (e.g. Climate, Geopolitics, Tech, Economics)",\n'
-        '  "executive_summary": "2-3 sentences concise strategic overview",\n'
+        '  "category": "Domain (e.g. Ecological Governance, Geopolitics, Financial)",\n'
+        '  "executive_summary": "2-3 sentences strategic overview",\n'
         '  "timesfm_metric": {\n'
-        '    "name": "Exact quantitative indicator (e.g. Air Quality Index (AQI), Global Brent Crude ($/bbl), TSMC Wafer Output)",\n'
+        '    "name": "Quantitative indicator (e.g. Air Quality Index (AQI), Brent Crude ($/bbl))",\n'
         '    "base_value": 250.0,\n'
         '    "shock_pct": 100.0,\n'
-        '    "unit": "pts or $ or %",\n'
+        '    "unit": "AQI",\n'
         '    "horizon_unit": "Days or Months or Years"\n'
         '  },\n'
         '  "dimensions": [\n'
-        '    {"title": "Government Approach & Regulatory Decrees", "impact_score": 92, "severity": "Severe", "details": "Specific policy actions, decrees, friction."},\n'
-        '    {"title": "Geopolitical & Cross-Border Spillover", "impact_score": 85, "severity": "High", "details": "Cross-border implications, diplomatic tensions."},\n'
-        '    {"title": "Environmental & Ecological Cascade", "impact_score": 98, "severity": "Critical", "details": "Ecological cascade, public health."},\n'
-        '    {"title": "Economic Drag & Market Disruption", "impact_score": 80, "severity": "High", "details": "Market disruption, productivity loss, supply chain."}\n'
+        '    {"title": "Government Approach & Regulatory Decrees", "impact_score": 92, "severity": "Severe", "details": "Specific policy actions and emergency decrees."},\n'
+        '    {"title": "Geopolitical Spillover & Cross-Border Friction", "impact_score": 85, "severity": "High", "details": "Diplomatic and regional fallout."},\n'
+        '    {"title": "Environmental & Ecological Cascade", "impact_score": 98, "severity": "Critical", "details": "Ecological and health toll."},\n'
+        '    {"title": "Economic Drag & Market Disruption", "impact_score": 80, "severity": "High", "details": "Productivity and supply chain toll."}\n'
         '  ],\n'
         '  "timeline_phases": [\n'
-        '    {"phase": "Immediate (0-72h)", "action": "Emergency declarations, frontline response."},\n'
-        '    {"phase": "T+30 Days", "action": "Regulatory adaptations, supply friction."},\n'
-        '    {"phase": "T+1 Year", "action": "Structural realignment and economic adjustments."},\n'
-        '    {"phase": "T+3 Years", "action": "New permanent baseline and systemic shifts."}\n'
+        '    {"phase": "Immediate (0-72h)", "action": "Immediate emergency response."},\n'
+        '    {"phase": "T+30 Days", "action": "Systemic adaptation and regulation."},\n'
+        '    {"phase": "T+1 Year", "action": "Structural realignment and economic shift."},\n'
+        '    {"phase": "T+3 Years", "action": "New permanent baseline."}\n'
         '  ],\n'
         '  "strategic_countermeasures": [\n'
         '    {"priority": "Immediate", "measure": "Crucial frontline intervention"},\n'
@@ -95,18 +78,25 @@ def analyze_hypothetical_scenario(user_query: str) -> dict:
         "}"
     )
 
-    llm_resp = call_llm(f"Hypothetical scenario: {user_query}", system=system_prompt)
+    llm_resp, model_used = call_open_source_model(system_prompt)
     if llm_resp:
         clean = re.sub(r"^```json\s*|\s*```$", "", llm_resp.strip(), flags=re.MULTILINE)
         try:
             parsed = json.loads(clean)
             if "dimensions" in parsed and "timesfm_metric" in parsed:
+                # Normalize scores to 0-100 scale if model returned 1-10 scale
+                for d in parsed.get("dimensions", []):
+                    if d.get("impact_score", 0) <= 10:
+                        d["impact_score"] = int(d["impact_score"] * 10)
+                parsed["ai_model"] = model_used
                 return parsed
         except Exception:
             pass
 
-    # Heuristic fallback: Dynamically tailors facets to any query
-    return _synthesize_heuristic(user_query)
+    # High-precision adaptive open heuristic fallback (zero API key, zero latency)
+    heuristic = _synthesize_heuristic(user_query)
+    heuristic["ai_model"] = "Open Source Heuristic Intelligence"
+    return heuristic
 
 
 def _synthesize_heuristic(query: str) -> dict:
@@ -118,9 +108,9 @@ def _synthesize_heuristic(query: str) -> dict:
     pct_match = re.search(r'([+-]?\d+(?:\.\d+)?)\s*%', q)
     if pct_match:
         shock = float(pct_match.group(1))
-    elif "drop" in q or "decrease" in q or "collapse" in q or "falls" in q:
+    elif any(w in q for w in ["drop", "decrease", "collapse", "falls", "decline"]):
         shock = -50.0
-    elif "increase" in q or "double" in q or "spike" in q:
+    elif any(w in q for w in ["increase", "double", "spike", "surge"]):
         shock = 100.0
 
     # 2. Topic contextualization
@@ -132,15 +122,15 @@ def _synthesize_heuristic(query: str) -> dict:
         unit = "AQI"
         h_unit = "Days"
         dims = [
-            {"title": "Government Directives & Emergency GRAP IV", "impact_score": 94, "severity": "Critical", "details": "Strict odd-even vehicle curbs, industrial stoppage, school closures, and mobile smog-gun deployment."},
-            {"title": "Geopolitical & Cross-Border Air Shed Friction", "impact_score": 86, "severity": "High", "details": "Stubble burning negotiations with neighboring states, transboundary smog dispute with Lahore/Pakistan, and international climate scrutiny."},
-            {"title": "Public Health & Acute Respiratory Crisis", "impact_score": 98, "severity": "Catastrophic", "details": "ICU bed occupancy surges 300%, pediatric asthma spikes, long-term cardiovascular degradation, and emergency oxygen rationing."},
-            {"title": "Economic & Labor Productivity Stagnation", "impact_score": 79, "severity": "High", "details": "Daily wage construction freeze, flight diversions at IGI airport, and estimated daily loss of $120M to the regional GDP."}
+            {"title": "Government Approach & Emergency GRAP IV Decrees", "impact_score": 94, "severity": "Critical", "details": "Odd-even driving restrictions, halting non-essential construction, school closures, and mobile water misting."},
+            {"title": "Geopolitical Spillover & Cross-Border Air Shed Friction", "impact_score": 86, "severity": "High", "details": "Stubble burning friction with regional states, transboundary smog friction with Lahore/Pakistan, and WHO scrutiny."},
+            {"title": "Environmental & Ecological Health Collateral", "impact_score": 98, "severity": "Catastrophic", "details": "Hospital respiratory admissions jump 350%, pediatric asthma emergency spikes, and avian biodiversity displacement."},
+            {"title": "Economic Drag & Labor Productivity Toll", "impact_score": 79, "severity": "High", "details": "Daily wage construction shutdown, commercial flight diversions at IGI airport, and estimated daily loss of $120M."}
         ]
         measures = [
             {"priority": "Immediate", "measure": "Enforce mandatory work-from-home across NCR, halt thermal power generators, and blanket water sprinkling."},
             {"priority": "Medium-Term", "measure": "Mechanized farm residue subsidization and cross-state airshed coordination treaty."},
-            {"priority": "Strategic", "measure": "Permanent electrifications of regional freight transit and green hydrogen corridor transition."}
+            {"priority": "Strategic", "measure": "Permanent electrification of regional freight transit and green hydrogen corridor transition."}
         ]
     elif any(w in q for w in ["crypto", "bitcoin", "rsa", "quantum", "cyber", "ai", "tech"]):
         title = "Digital Infrastructure & Cryptographic Disruption"
@@ -150,7 +140,7 @@ def _synthesize_heuristic(query: str) -> dict:
         unit = "V-Index"
         h_unit = "Weeks"
         dims = [
-            {"title": "Regulatory & Sovereign Defense Posture", "impact_score": 96, "severity": "Critical", "details": "National cybersecurity emergency mobilization, mandatory post-quantum migration mandates, and banking circuit breakers."},
+            {"title": "Government Approach & Sovereign Defense Posture", "impact_score": 96, "severity": "Critical", "details": "National cybersecurity emergency mobilization, mandatory post-quantum migration mandates, and banking circuit breakers."},
             {"title": "Geopolitical Intelligence & Cipher War", "impact_score": 91, "severity": "Severe", "details": "State-sponsored exploitation of decrypted archives, sovereign key renegotiations, and defense comms blackouts."},
             {"title": "Financial Market Liquidity & Trust Collapse", "impact_score": 88, "severity": "Severe", "details": "De-pegging risks, automated exchange halt mechanisms, and emergency capital controls on digital asset conduits."},
             {"title": "Critical Infrastructure Resilience", "impact_score": 82, "severity": "High", "details": "Power grid SCADA patching, satellite telemetry failovers, and cold-storage sovereign validation."}
@@ -167,7 +157,7 @@ def _synthesize_heuristic(query: str) -> dict:
         unit = "$/unit"
         h_unit = "Months"
         dims = [
-            {"title": "State Reserves & Price Control Measures", "impact_score": 85, "severity": "High", "details": "Strategic national stockpile releases, retail price caps, and export quota restrictions on staple commodities."},
+            {"title": "Government Approach & Price Control Decrees", "impact_score": 85, "severity": "High", "details": "Strategic national stockpile releases, retail price caps, and export quota restrictions on staple commodities."},
             {"title": "Geopolitical Cartels & Supply Chain Realignment", "impact_score": 90, "severity": "Severe", "details": "Bilateral trade barter agreements, resource protectionism, and maritime transport route re-routing."},
             {"title": "Domestic Consumer Inflation & Discretionary Squeeze", "impact_score": 82, "severity": "High", "details": "Downstream manufacturing margin compression, substitution effects, and cost-of-living protests."},
             {"title": "Alternative Synthetics & Agritech Acceleration", "impact_score": 74, "severity": "Moderate", "details": "Emergency funding into lab-grown alternatives, regenerative farming subsidies, and efficiency gains."}
@@ -177,7 +167,6 @@ def _synthesize_heuristic(query: str) -> dict:
             {"priority": "Structural", "measure": "Diversify global supplier corridors to eliminate single-point-of-failure bottlenecks."}
         ]
     else:
-        # Dynamic generic mapping that still captures the exact prompt specifics
         title = f"Systemic Analysis: {query.strip().capitalize()}"
         category = "Multi-Domain Horizon Forecast"
         metric_name = "Composite Impact Disruption Metric"
@@ -185,8 +174,8 @@ def _synthesize_heuristic(query: str) -> dict:
         unit = "pts"
         h_unit = "Months"
         dims = [
-            {"title": "Governmental Response & Policy Decrees", "impact_score": 88, "severity": "High", "details": f"Legislative and executive emergency mechanisms mobilized to absorb shock from '{query}'."},
-            {"title": "Geopolitical & Global Realignment", "impact_score": 82, "severity": "High", "details": "Shifts in international alliances, diplomatic posture, and balance-of-power dynamics."},
+            {"title": "Government Approach & Regulatory Decrees", "impact_score": 88, "severity": "High", "details": f"Legislative and executive emergency mechanisms mobilized to absorb shock from '{query}'."},
+            {"title": "Geopolitical Spillover & Cross-Border Friction", "impact_score": 82, "severity": "High", "details": "Shifts in international alliances, diplomatic posture, and balance-of-power dynamics."},
             {"title": "Environmental & Systemic Sustainability", "impact_score": 76, "severity": "Moderate", "details": "Second-order ecological and physical environment feedback loops induced by the shock."},
             {"title": "Economic Resilience & Market Capital", "impact_score": 84, "severity": "High", "details": "Capital reallocation, supply adjustments, and consumer sentiment stabilization."}
         ]

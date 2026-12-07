@@ -351,7 +351,10 @@
             <span class="badge" id="categoryBadge" style="margin-bottom: 0.35rem;">Category</span>
             <h2 id="scenarioTitle" style="font-size: 1.4rem; font-weight: 700;">Scenario Title</h2>
           </div>
-          <span class="badge" id="engineBadge" style="color: var(--cyan); border-color: rgba(56,189,248,0.3);">TimesFM Foundation Active</span>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="badge" id="aiModelBadge" style="color: var(--emerald); border-color: rgba(16,185,129,0.3);">Open Source Model</span>
+            <span class="badge" id="engineBadge" style="color: var(--cyan); border-color: rgba(56,189,248,0.3);">TimesFM Foundation Active</span>
+          </div>
         </div>
         <p id="executiveSummary" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;"></p>
       </div>
@@ -485,6 +488,7 @@
       document.getElementById('scenarioTitle').innerText = data.scenario.title;
       document.getElementById('executiveSummary').innerText = data.scenario.executive_summary;
       document.getElementById('engineBadge').innerText = data.forecast.model_status || 'TimesFM Active';
+      document.getElementById('aiModelBadge').innerText = data.scenario.ai_model || 'Open Source AI';
 
       // 2. Stats
       const tfm = data.forecast;
