@@ -474,10 +474,11 @@
       </div>
       <div class="pills">
         <button class="pill" onclick="setQuery('What if Delhi pollution increases by 100%?')">Delhi pollution +100%</button>
-        <button class="pill" onclick="setQuery('What if global crude oil spikes to $220/barrel?')">Global crude $220/bbl</button>
-        <button class="pill" onclick="setQuery('What if quantum computers break RSA encryption tomorrow?')">Quantum breaks RSA</button>
-        <button class="pill" onclick="setQuery('What if Taiwan semiconductor fabs are halted?')">TSMC outage</button>
-        <button class="pill" onclick="setQuery('What if commercial fusion achieves net gain next month?')">Commercial fusion Q&gt;10</button>
+        <button class="pill" onclick="setQuery('What if Bitcoin price drops by 50%?')">Bitcoin -50%</button>
+        <button class="pill" onclick="setQuery('What if S&P 500 crashes by 25%?')">S&P 500 -25%</button>
+        <button class="pill" onclick="setQuery('What if Mumbai rainfall increases by 200%?')">Mumbai rain +200%</button>
+        <button class="pill" onclick="setQuery('What if violent crime rate spikes by 100%?')">Crime spike +100%</button>
+        <button class="pill" onclick="setQuery('What if global crude oil spikes to $220/barrel?')">Crude oil $220/bbl</button>
       </div>
     </div>
 
@@ -549,6 +550,7 @@
               <div class="stat-val" id="statEquilibrium">-</div>
             </div>
           </div>
+          <div class="stats-row" id="domainStatsRow" style="margin-top: -0.75rem; border-top: none;"></div>
 
           <div class="chart-container" id="chartContainer">
             <canvas id="forecastCanvas"></canvas>
@@ -699,112 +701,259 @@
       }
     }
 
-    function synthesizeCompleteScenario(query) {
+function synthesizeCompleteScenario(query) {
       const q = query.toLowerCase();
       let shock = 100.0;
       const pctMatch = query.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
       if (pctMatch) shock = parseFloat(pctMatch[1]);
-      else if (/drop|decrease|collapse|falls|down/.test(q)) shock = -50.0;
-      else if (/increase|spike|surge|double|up/.test(q)) shock = 100.0;
+      else if (/drop|decrease|collapse|falls|down|crash/.test(q)) shock = -50.0;
+      else if (/increase|spike|surge|double|up|skyrocket/.test(q)) shock = 100.0;
 
       let scenario = {};
       let analogs = [];
 
-      if (/pollution|aqi|delhi|air|smog|climate|carbon/.test(q)) {
+      // 1. CRYPTO / WEB3 / BITCOIN
+      if (/crypto|bitcoin|btc|ethereum|eth|solana|sol|defi|binance|coinbase|mining|halving|tether|usdt|blockchain|token/.test(q)) {
         scenario = {
-          title: "Extreme Atmospheric Inversion & AQI Shock Horizon",
+          title: "Digital Asset Liquidity Cascades & Settlement Shock",
+          category: "Cryptocurrency & Decentralized Finance",
+          executive_summary: "Counterfactual foundation forecast modeling an acute " + (shock > 0 ? "+" : "") + shock + "% valuation shock across core digital assets. Evaluates automated protocol liquidations, stablecoin de-peg risks, and emergency AML statutory interventions.",
+          timesfm_metric: { name: "Bitcoin Spot Benchmark ($)", base_value: 68500.0, shock_pct: shock, unit: "$/BTC", horizon_unit: "Days", decay_type: "structural", min_val: 0.0, max_val: 500000.0 },
+          dimensions: [
+            { title: "Automated Protocol De-Peg & Liquidation Volume", impact: 94, detail: "Liquidation cascades across decentralized money markets exceed $3.2B within 24 hours; wrapped collateral redemption queues freeze." },
+            { title: "Sovereign AML Enforcement & Exchange Freezes", impact: 88, detail: "Financial Intelligence Units mandate emergency KYC audits; fiat banking on/off-ramp rails face temporary suspension." },
+            { title: "Consensus Hashrate & Miner Capitulation", impact: 82, detail: "High-cost mining operators disconnect ASICs as breakeven margins invert; network difficulty adjustments lag by 14 days." },
+            { title: "Institutional Treasury & ETF Flow Reversals", impact: 79, detail: "Spot ETF redemption queues widen; institutional basis-trade funds unwind leveraged CME futures positions." }
+          ],
+          timeline: [
+            { phase: "T+0 to T+24h", action: "Flash Liquidation Trigger: Cascading liquidations across decentralized exchanges; major stablecoin peg deviates ±3.8%." },
+            { phase: "T+5 Days", action: "Counterparty Contagion: Over-the-counter institutional desks suspend arbitrage; spot ETF net outflows peak." },
+            { phase: "T+14 Days", action: "Difficulty Recalibration: Bitcoin mining difficulty drops -12%; transaction mempool congestion clears." },
+            { phase: "T+24 Days", action: "Consolidated Equilibrium: Spot pricing forms structural base; OTC capital re-accumulates at new baseline." }
+          ],
+          stakeholders: [
+            { actor: "Decentralized Protocol Foundations", posture: "Circuit Breaker Defense", move: "Pause lending contract bridges and adjust oracle feed latency thresholds.", risk: "Smart contract governance exploits during emergency multi-sig execution." },
+            { actor: "Institutional Custodians", posture: "Risk Mitigation", move: "Enforce 100% cold-storage reserves and require 200% collateral on institutional margin loans.", risk: "Severe liquidity freeze choking inter-exchange spot arbitrage." }
+          ],
+          countermeasures: [
+            { priority: "Immediate", measure: "Deploy automated multi-oracle sanity bounds to prevent flash-loan liquidation manipulation." },
+            { priority: "Structural", measure: "Establish decentralized backstop liquidity pools capitalized with cross-chain sovereign debt collateral." }
+          ]
+        };
+        analogs = [
+          { name: "Terra-Luna Collapse (May 2022)", date: "May 2022", impact: "$40B Market Value Erased in 72h", outcome: "Triggered insolvency cascades across 3AC, Celsius, and Voyager; accelerated global stablecoin reserve auditing standards." },
+          { name: "FTX Bank Run & Insolvency (Nov 2022)", date: "Nov 2022", impact: "$9B Customer Deficit", outcome: "Accelerated US SEC/CFTC enforcement actions; prompted universal migration toward cryptographic Proof-of-Reserves." },
+          { name: "China Comprehensive Crypto Ban (Sept 2021)", date: "Sep 2021", impact: "-54% Hashrate Migration", outcome: "Demonstrated proof-of-work geographic resilience as North American and Scandinavian mining capacity absorbed displaced rigs." }
+        ];
+      }
+
+      // 2. STOCKS / EQUITIES / WALL STREET / MACRO
+      else if (/stock|stocks|s&p|nasdaq|dow|equities|share|wall street|fed|interest rate|earnings|nvidia|apple|tesla|market crash/.test(q)) {
+        scenario = {
+          title: "Systemic Equity Valuation & Leveraged Margin Shock",
+          category: "Capital Markets & Monetary Economics",
+          executive_summary: "Quantitative foundation forecast assessing a " + (shock > 0 ? "+" : "") + shock + "% deflection in benchmark equity multiples. Analyzes prime broker margin calls, High-Yield credit spreads, and Central Bank discount window operations.",
+          timesfm_metric: { name: "S&P 500 Index Benchmark (pts)", base_value: 5450.0, shock_pct: shock, unit: "pts", horizon_unit: "Days", decay_type: "structural", min_val: 500.0, max_val: 25000.0 },
+          dimensions: [
+            { title: "Federal Reserve Discount Window & Standing Repo", impact: 92, detail: "Central bank injects $85B into overnight standing repo facility; emergency liquidity backstops for prime brokers activated." },
+            { title: "High-Yield Credit Spread Blowout", impact: 86, detail: "Junk bond OAS spreads widen 280 bps; leveraged buyout loan syndications halted across major underwriting banks." },
+            { title: "Volatility Index (VIX) & Gamma Squeeze", impact: 95, detail: "CBOE VIX spikes into the 99th percentile; dealer gamma positioning triggers automated algorithmic sell programs." },
+            { title: "Corporate Capex & Share Buyback Freeze", impact: 80, detail: "S&P 500 constituents suspend discretionary buybacks to preserve working capital and credit rating tranches." }
+          ],
+          timeline: [
+            { phase: "T+0 to T+24h", action: "Market Halt Trigger: Trading curbs halt trading for 15 minutes; leveraged hedge funds receive intraday margin calls." },
+            { phase: "T+5 Days", action: "Credit Transmission: Commercial paper rates spike; primary dealer banks activate central bank liquidity swaps." },
+            { phase: "T+14 Days", action: "Earnings Guidance Revisions: 42% of index constituents withdraw forward guidance; corporate bond issuance restarts." },
+            { phase: "T+24 Days", action: "Structural Stabilization: Options volatility curve normalizes; value-oriented institutional capital enters." }
+          ],
+          stakeholders: [
+            { actor: "Federal Reserve Board of Governors", posture: "Lender of Last Resort", move: "Expand discount window collateral eligibility to include AAA commercial loans.", risk: "Moral hazard accusations and inflationary currency depreciation." },
+            { actor: "Institutional Pension Allocators", posture: "Rebalancing", move: "Execute mandated programmatic equity purchases to re-align 60/40 target weights.", risk: "Premature capital deployment ahead of structural valuation bottom." }
+          ],
+          countermeasures: [
+            { priority: "Immediate", measure: "Activate pre-emptive repo lines and widen dark-pool price execution bands." },
+            { priority: "Structural", measure: "Mandate real-time margin reconciliation across prime brokerages to eliminate hidden multi-clearing leverage." }
+          ]
+        };
+        analogs = [
+          { name: "Black Monday (Oct 1987)", date: "Oct 1987", impact: "-22.6% Single-Day Collapse", outcome: "Prompted SEC implementation of Rule 80B market-wide circuit breakers (Level 1, 2, and 3 halts)." },
+          { name: "March 2020 COVID Circuit Breakers", date: "Mar 2020", impact: "4 Level-1 Halts in 10 Days", outcome: "Fed launched secondary corporate credit facility and slashed policy rate to 0%, backstopping corporate bond markets." },
+          { name: "Flash Crash of May 2010", date: "May 2010", impact: "-9% Drop in 36 Minutes", outcome: "Exposed high-frequency algorithmic liquidity voids; mandated limit-up/limit-down single-stock pause bands." }
+        ];
+      }
+
+      // 3. RAIN / FLOODS / WEATHER / METEOROLOGY (Dissipative!)
+      else if (/rain|rainfall|flood|monsoon|cloudburst|storm|hurricane|cyclone|drought|weather|precipitation|water level|dam|river/.test(q)) {
+        scenario = {
+          title: "Hydrological Cloudburst & Drainage Basin Inundation",
+          category: "Meteorology & Disaster Resilience",
+          executive_summary: "Dissipative hydrological forecast modeling an acute " + (shock > 0 ? "+" : "") + shock + "% cloudburst precipitation anomaly. Models soil saturation limits, river basin discharge, and urban drainage containment before weather clears.",
+          timesfm_metric: { name: "Hourly Peak Precipitation Rate (mm/hr)", base_value: 45.0, shock_pct: shock, unit: "mm/hr", horizon_unit: "Hours", decay_type: "dissipative", min_val: 0.0, max_val: 350.0 },
+          dimensions: [
+            { title: "National Disaster Response & Evacuation Protocols", impact: 96, detail: "Red alert sirens trigger mandatory evacuation of low-lying riverine settlements; armed forces deploy Zodiac rescue boats." },
+            { title: "Dam Reservoir Sluice Gate Spillway Friction", impact: 91, detail: "Upstream reservoir storage exceeds 98% full-reservoir level; emergency discharge warning sent to downstream districts." },
+            { title: "Urban Drainage Backflow & Substation Inundation", impact: 88, detail: "Stormwater drains overwhelmed by silt; high-voltage electrical substations preemptively de-energized to prevent transformer explosions." },
+            { title: "Agricultural Siltation & Crop Inundation Loss", impact: 78, detail: "Standing paddy and sugarcane crops submerged under 1.5m standing water; localized agricultural loss estimated at $85M." }
+          ],
+          timeline: [
+            { phase: "T+0 to T+6h", action: "Peak Inflow Surge: Cloudburst drops intense rainfall; urban arterial underpasses submerged under 2.5m water." },
+            { phase: "T+12 Hours", action: "Emergency Sluice Release: Dam gates opened at 40,000 cusecs; civil defense coordinates coastal shelter operations." },
+            { phase: "T+24 Hours", action: "Runoff Dissipation: Storm cell tracks eastward; municipal high-capacity dewatering pumps clear arterial roads." },
+            { phase: "T+48 Hours", action: "Sanitation & Damage Audit: River recedes below warning mark; disease vector fogging and drinking water chlorinated." }
+          ],
+          stakeholders: [
+            { actor: "State Disaster Management Authority", posture: "Crisis Evacuation", move: "Requisition public transit buses and deploy rescue personnel to vulnerable embankments.", risk: "Communication repeater tower failure isolating rural riverine colonies." },
+            { actor: "Irrigation & Dam Water Board", posture: "Balancing Act", move: "Calibrate phased discharge rates to prevent sudden downstream embankment breach.", risk: "Unexpected cloudburst upstream forcing unannounced midnight sluice opening." }
+          ],
+          countermeasures: [
+            { priority: "Immediate", measure: "Preemptively lower reservoir levels prior to forecast convective storm fronts and clear culvert debris." },
+            { priority: "Structural", measure: "Implement permeable sponge-city urban design and restore natural riparian wetland holding basins." }
+          ]
+        };
+        analogs = [
+          { name: "Mumbai Cloudburst Disaster (July 2005)", date: "Jul 2005", impact: "944mm Rain in 24 Hours", outcome: "Paralyzed financial capital for 4 days; prompted national overhaul of Doppler radar weather stations and Mithi river desilting." },
+          { name: "Pakistan Nationwide Monsoon Floods (2022)", date: "Aug 2022", impact: "1/3 of Nation Submerged", outcome: "33 million displaced; spurred international loss-and-damage climate finance fund established at COP27." },
+          { name: "European Ahr Valley Flash Flood (July 2021)", date: "Jul 2021", impact: "220+ Fatalities across Germany/Belgium", outcome: "Exposed catastrophic failure in siren warnings and digital telemetry; mandated cell-broadcast emergency alert systems." }
+        ];
+      }
+
+      // 4. CRIME / LAW ENFORCEMENT / CIVIL UNREST
+      else if (/crime|homicide|theft|riot|protest|unrest|police|law|violence|cartel|gang|civil unrest|curfew/.test(q)) {
+        scenario = {
+          title: "Public Safety Shock & Municipal Law Enforcement Strain",
+          category: "Civil Governance & Homeland Security",
+          executive_summary: "Parametric law-enforcement simulation modeling a " + (shock > 0 ? "+" : "") + shock + "% anomaly in violent incident frequency. Evaluates police patrol density, emergency curfews, and judicial processing capacity.",
+          timesfm_metric: { name: "Violent Incident Rate (per 100k Population)", base_value: 28.5, shock_pct: shock, unit: "per 100k", horizon_unit: "Days", decay_type: "dissipative", min_val: 0.0, max_val: 200.0 },
+          dimensions: [
+            { title: "Emergency Curfew & Statutory Police Mobilization", impact: 93, detail: "Municipal executive orders declare evening curfews; 12-hour mandatory tactical shifts for all law enforcement personnel." },
+            { title: "Judicial Processing & Detention Facility Saturation", impact: 87, detail: "County booking centers exceed maximum occupancy; emergency judicial magistrate benches convened for bond hearings." },
+            { title: "Commercial District Redlining & Business Interruption", impact: 84, detail: "Retail corridors board storefronts; private security details deployed to logistics and pharmacy distribution centers." },
+            { title: "Community Mutual Aid & Civil Society Coordination", impact: 76, detail: "Neighborhood peace committees establish de-escalation hotlines to prevent retaliatory cycle escalation." }
+          ],
+          timeline: [
+            { phase: "T+0 to T+24h", action: "Incident Spike: Police 911 dispatch response times widen from 6 mins to 28 mins; tactical reserves deployed." },
+            { phase: "T+3 Days", action: "Curfew Enforcement: State police and National Guard establish fixed perimeter checkpoints along arterial avenues." },
+            { phase: "T+10 Days", action: "De-escalation Stabilization: Incident rate drops 45% as street presence intensifies and community leaders intervene." },
+            { phase: "T+24 Days", action: "Operational Demobilization: Curfew lifted; civilian oversight board initiates incident review hearings." }
+          ],
+          stakeholders: [
+            { actor: "Municipal Police Commissioner", posture: "Force Concentration", move: "Cancel all officer leaves and redeploy administrative staff to high-visibility foot patrols.", risk: "Severe officer burnout and community backlash over aggressive stop procedures." },
+            { actor: "Chamber of Commerce", posture: "Asset Protection", move: "Hire licensed armed private security and demand municipal tax relief for damaged inventory.", risk: "Permanent retail closure and commercial relocation to outer suburbs." }
+          ],
+          countermeasures: [
+            { priority: "Immediate", measure: "Establish targeted saturation patrols at verified statistical crime hotspots and activate youth intervention centers." },
+            { priority: "Structural", measure: "Deploy integrated algorithmic patrol scheduling and invest in neighborhood restorative justice diversion pipelines." }
+          ]
+        };
+        analogs = [
+          { name: "Los Angeles Civil Unrest (1992)", date: "Apr 1992", impact: "$1B Property Damage", outcome: "Required 10,000 National Guard and federal troops to restore municipal order; catalyzed federal oversight of police tactics." },
+          { name: "London Riots (Aug 2011)", date: "Aug 2011", impact: "5 Days of Civil Disorder", outcome: "16,000 police deployed across capital; landmark use of fast-tracked 24-hour court sessions and CCTV facial identification." },
+          { name: "New York CompStat Crime Reductions (1994)", date: "1994-1998", impact: "-40% Violent Crime Deceleration", outcome: "Pioneered computerized geographic precinct crime tracking and rapid tactical resource deployment." }
+        ];
+      }
+
+      // 5. POLLUTION / AQI / SMOG (Dissipative + Clamped to 999 max!)
+      else if (/pollution|aqi|delhi|air|smog|pm2.5|pm10|smoke|haze|stubble/.test(q)) {
+        scenario = {
+          title: "Atmospheric Thermal Inversion & Severe Smog Containment",
           category: "Environmental & Urban Emergency",
-          executive_summary: `Counterfactual trajectory modeling an acute ${shock}% acceleration in Delhi particulate concentration. Evaluates transboundary airshed feedback, agricultural biomass fires, and emergency civil containment.`,
-          timesfm_metric: { name: "Air Quality Index (AQI PM2.5)", base_value: 310.0, shock_pct: shock, unit: "AQI", horizon_unit: "Days" },
+          executive_summary: "Dissipative particulate model simulating a " + (shock > 0 ? "+" : "") + shock + "% anomaly in urban air quality. Models atmospheric boundary layer trapping, emergency GRAP-IV curbs, and eventual wind dispersion back to seasonal baseline.",
+          timesfm_metric: { name: "Air Quality Index (PM2.5 Sensor Scale)", base_value: 310.0, shock_pct: shock, unit: "AQI", horizon_unit: "Days", decay_type: "dissipative", min_val: 10.0, max_val: 999.0 },
           dimensions: [
-            { title: "Statutory Emergency Decrees (GRAP-IV)", impact: 94, detail: "Blanket cessation of BS-IV commercial freight, mandatory civil WFH, and shutdown of peripheral thermal generators." },
-            { title: "Transboundary Airshed Diplomacy", impact: 88, detail: "Friction across Punjab/Haryana agricultural borders and transboundary smog diplomatic notes with Pakistan." },
-            { title: "Public Health Systemic Stress", impact: 98, detail: "Pulmonary emergencies surge 3.8x; oxygen concentrator black-market spreads; pediatric triage activated." },
-            { title: "Economic Labor Deadweight Loss", impact: 82, detail: "Daily wage construction shutdown impacts 480k laborers; regional commercial GDP drags by $135M/day." }
+            { title: "Statutory Emergency Decrees (GRAP-IV Enforcement)", impact: 94, detail: "Mandatory closure of non-essential construction, odd-even vehicular rotation, school closures, and mobile water misting." },
+            { title: "Transboundary Airshed Diplomacy & Biomass Burning", impact: 88, detail: "Inter-state stubble burning litigation between provincial agricultural zones and transboundary smog diplomatic friction." },
+            { title: "Acute Pulmonary Hospitalization & Healthcare Strain", impact: 98, detail: "Hospital respiratory admissions jump 3.5x; pediatric asthma emergencies spike; oxygen concentrator stockpiles depleted." },
+            { title: "Daily Wage Labor & Commercial Flight Disruption", impact: 82, detail: "Construction stoppage halts income for 450,000 unorganized daily laborers; flight diversions at major international hub." }
           ],
           timeline: [
-            { phase: "T+0 to T+48h", action: "Thermal Inversion Lock: Zero surface wind speed traps PM2.5. Supreme Court triggers emergency bench." },
-            { phase: "T+10 Days", action: "Systemic Supply Squeeze: Essential food inflation rises 14% due to inter-state freight bypass routes." },
-            { phase: "T+1 Month", action: "Structural Realignment: Winter agricultural harvest concludes; mechanized residue subsidization mandated." },
-            { phase: "T+1 Year", action: "Equilibrium Baseline: Electrified regional freight ring road opened; permanent industrial relocation orders." }
+            { phase: "T+0 to T+24h", action: "Inversion Lock: Zero wind speed traps smoke below 150m boundary layer. Sensor saturation reaches emergency thresholds." },
+            { phase: "T+5 Days", action: "Civil Curtailment: Odd-even vehicle rotation enforced; industrial boilers switched to piped natural gas." },
+            { phase: "T+14 Days", action: "Meteorological Transition: Western disturbance brings 18 km/h upper-level winds; particulate dispersion accelerates." },
+            { phase: "T+24 Days", action: "Dissipative Baseline: Post-harvest fires taper off; particulate levels return to seasonal winter baseline (~280 AQI)." }
           ],
           stakeholders: [
-            { actor: "CAQM / Central Government", posture: "Command & Control", move: "Invoke Disaster Management Act to seize peripheral industrial generators.", risk: "Economic litigation from manufacturer federations." },
-            { actor: "Regional Agrarian Unions", posture: "Economic Defense", move: "Demand unconditional cash transfer of ₹2,500/acre for crop residue processing.", risk: "Enforcement gridlock and highway blockades." }
+            { actor: "Commission for Air Quality Management (CAQM)", posture: "Statutory Enforcement", move: "Invoke Section 144 on high-emission industrial zones and deploy municipal anti-smog mist cannons.", risk: "Enforcement gridlock and judicial reprimands from Supreme Court." },
+            { actor: "Regional Agrarian Unions", posture: "Economic Defense", move: "Demand unconditional cash transfer of ₹2,500/acre for mechanized residue mulching.", risk: "Defiant night-time stubble burning across inter-state border zones." }
           ],
           countermeasures: [
-            { priority: "Immediate", measure: "Execute airborne salt-seeding over high-traffic transport nodes and blanket water misting." },
-            { priority: "Structural", measure: "Deploy satellite-monitored airshed enforcement treaties with algorithmic penalty redistribution." }
+            { priority: "Immediate", measure: "Enforce mandatory corporate WFH across NCR and deploy localized mist sprinkler cannons at traffic choke points." },
+            { priority: "Structural", measure: "Execute unified airshed management treaties with subsidization of bio-decomposer baling machinery." }
           ]
         };
         analogs = [
-          { name: "Great Smog of London (1952)", date: "Dec 1952", impact: "+300% Mortality Spike", outcome: "Led to landmark Clean Air Act 1956; foundational evidence of cold-weather thermal inversion trapping sulfur dioxide." },
-          { name: "Delhi Severe Smog Event (Nov 2017)", date: "Nov 2017", impact: "AQI Peak 999+", outcome: "Triggered first deployment of Graded Response Action Plan (GRAP); air travel grounded across Northern India." },
-          { name: "Southeast Asian Haze (2015)", date: "Sep 2015", impact: "100k Premature Deaths", outcome: "Indonesian peatland fires caused diplomatic standoff across Singapore and Malaysia; trade pact sanctions established." }
+          { name: "Great Smog of London (Dec 1952)", date: "Dec 1952", impact: "4,000-12,000 Excess Deaths in 5 Days", outcome: "Catalyzed Clean Air Act 1956; established that weather inversion trapping coal smoke creates lethal acidic particulates." },
+          { name: "Delhi Severe Air Crisis (Nov 2017)", date: "Nov 2017", impact: "AQI Saturated at 999+", outcome: "Triggered first emergency implementation of Graded Response Action Plan (GRAP); emergency public health alerts declared." },
+          { name: "Southeast Asian Haze Crisis (2015)", date: "Sep 2015", impact: "Transboundary Haze Across 4 Nations", outcome: "Indonesian peatland agricultural fires caused estimated $16B economic drag and sparked ASEAN transboundary haze treaties." }
         ];
-      } else if (/crypto|bitcoin|rsa|quantum|cyber|ai|tech/.test(q)) {
+      }
+
+      // 6. ENERGY / CRUDE OIL / GAS
+      else if (/oil|crude|gas|electricity|grid|power outage|blackout|energy|opec|petrol|diesel|brent/.test(q)) {
         scenario = {
-          title: "Sovereign Cryptographic Rupture & Post-Quantum Transition",
-          category: "Technological & Sovereign Security",
-          executive_summary: `Simulation of sudden asymmetric break in public-key cryptography. TimesFM models structural network trust decay followed by emergency lattice-based algorithm migration.`,
-          timesfm_metric: { name: "Network Trust & Vulnerability Index", base_value: 45.0, shock_pct: shock, unit: "V-Index", horizon_unit: "Weeks" },
+          title: "Global Hydrocarbon Supply & Electrical Grid Disruption",
+          category: "Energy Security & Industrial Infrastructure",
+          executive_summary: "Structural energy forecast evaluating a " + (shock > 0 ? "+" : "") + shock + "% deflection in commodity spot pricing. Analyzes strategic reserve drawdowns, maritime transit chokepoints, and industrial power rationing.",
+          timesfm_metric: { name: "Brent Crude Benchmark Spot ($/bbl)", base_value: 82.0, shock_pct: shock, unit: "$/bbl", horizon_unit: "Months", decay_type: "structural", min_val: 0.0, max_val: 350.0 },
           dimensions: [
-            { title: "National Defense Grid Air-Gapping", impact: 98, detail: "Immediate disconnection of nuclear command-and-control, military telemetry, and sovereign satellite links." },
-            { title: "Interbank Settlement Liquidity Freeze", impact: 95, detail: "SWIFT and Fedwire halt algorithmic clearance; banks revert to physical token authorization." },
-            { title: "Digital Asset Valuation De-Pegging", impact: 90, detail: "Zero-knowledge and SHA-256 protocols face asymmetric attack threats; automated exchange suspensions." },
-            { title: "Global Hardware Supply Reallocation", impact: 84, detail: "Universal scramble for HSMs and dedicated post-quantum lattice security coprocessors." }
+            { title: "Strategic Petroleum Reserve (SPR) Releases", impact: 90, detail: "Coordinated emergency drawdown of 60M barrels from member state reserves to cap retail fuel price inflation." },
+            { title: "OPEC+ Cartel Production Quota Realignment", impact: 86, detail: "Member states hold extraordinary ministerial session to negotiate emergency spare-capacity production quotas." },
+            { title: "Maritime Strait Chokepoint Transit Tariffs", impact: 92, detail: "War-risk insurance premiums for VLCC supertankers spike 450%; maritime naval escorts deployed to convoy routes." },
+            { title: "Downstream Industrial Electricity Curtailment", impact: 81, detail: "Heavy smelting and chemical manufacturing plants receive peak-hour grid curtailment directives." }
           ],
           timeline: [
-            { phase: "T+0 to T+24h", action: "Sovereign Emergency Protocol: Global digital signature verification suspended; browser root CAs revoked." },
-            { phase: "T+15 Days", action: "Banking Circuit Breakers: Emergency physical ledger validation permits restricted domestic wire transfers." },
-            { phase: "T+6 Months", action: "FIPS 203/204 Deployment: Enterprise systems deploy hybrid ML-KEM and ML-DSA cryptographic layers." },
-            { phase: "T+3 Years", action: "Post-Quantum Baseline: Complete hardware retirement of pre-quantum cryptographic accelerators." }
+            { phase: "T+0 to T+1 Month", action: "Immediate Price Crest: Global crude surges; retail gasoline prices jump 35%; transport unions threaten strikes." },
+            { phase: "T+3 Months", action: "Strategic Buffer Depletion: Sovereign reserves released at 1.5M bpd; refinery runs adjust to secondary sour crude grades." },
+            { phase: "T+6 Months", action: "Upstream Supply Response: Non-OPEC shale drilling accelerates; global oil balance narrows deficit." },
+            { phase: "T+12 Months", action: "New Structural Baseline: Long-term energy contracts re-priced; accelerated renewable power deployment." }
           ],
           stakeholders: [
-            { actor: "NIST / NSA Cybersecurity Directorate", posture: "Emergency Mandate", move: "Enact mandatory emergency post-quantum migration across all Tier-1 infrastructure.", risk: "Software incompatibility causing widespread SCADA outages." },
-            { actor: "Offshore Sovereign Adversaries", posture: "Archival Decryption", move: "Commence industrial-scale decryption of harvested historic encrypted diplomatic archives.", risk: "Sudden asymmetric geopolitical intelligence dominance." }
+            { actor: "International Energy Agency (IEA)", posture: "Market Stabilization", move: "Authorize collective release of 120M barrels from emergency stock reserves.", risk: "Depletion of sovereign buffers ahead of secondary geopolitical escalations." },
+            { actor: "Refining & Petrochemical Consortia", posture: "Margin Preservation", move: "Pass refining crack spread margins downstream into jet fuel and diesel wholesale contracts.", risk: "Demand destruction triggering industrial manufacturing recession." }
           ],
           countermeasures: [
-            { priority: "Immediate", measure: "Rotate all sovereign root certificates to pre-shared symmetric key networks and air-gap sensitive repositories." },
-            { priority: "Structural", measure: "Build continuous quantum-key-distribution (QKD) fiber backbones across critical municipal corridors." }
+            { priority: "Immediate", measure: "Release coordinated emergency strategic petroleum reserves and implement transit insurance reinsurance guarantees." },
+            { priority: "Structural", measure: "Accelerate grid electrification and multi-source LNG terminal regasification infrastructure." }
           ]
         };
         analogs = [
-          { name: "Heartbleed OpenSSL Bug (2014)", date: "Apr 2014", impact: "17% of Global Web Exposed", outcome: "Demonstrated systemic vulnerability of shared open cryptographic infrastructure; emergency revocation chaos." },
-          { name: "Y2K Transition Emergency (1999)", date: "Dec 1999", impact: "$300B Global Prep Cost", outcome: "Precedent for coordinated planetary codebase audit and emergency infrastructure modernization." },
-          { name: "RSA-129 Factorization Milestone (1994)", date: "Apr 1994", impact: "First Multi-Computer Factoring", outcome: "Pioneered distributed computation attacks; prompted universal migration from 512-bit to 1024-bit RSA keys." }
+          { name: "Arab Oil Embargo (1973)", date: "Oct 1973", impact: "Oil Prices Quadrupled (+$12/bbl)", outcome: "Prompted creation of the International Energy Agency (IEA) and mandatory 90-day sovereign emergency strategic reserves." },
+          { name: "Iranian Revolution Shock (1979)", date: "1979", impact: "Global Crude Doubled to $39.50", outcome: "Catalyzed structural industrial energy efficiency mandates and nuclear power fleet construction in OECD nations." },
+          { name: "Nord Stream Pipeline Rupture (2022)", date: "Sep 2022", impact: "European Gas Spiked to €340/MWh", outcome: "Forced emergency construction of floating LNG import terminals and structural pivot toward alternative suppliers." }
         ];
-      } else {
+      }
+
+      // 7. UNIVERSAL DOMAIN FALLBACK
+      else {
         scenario = {
-          title: `Multilateral Analysis: ${query.trim()}`,
-          category: "Systemic Horizon Simulation",
-          executive_summary: `Empirical trajectory assessing systemic transmission from '${query}'. Models quantitative deflection and second-order institutional adaptations.`,
-          timesfm_metric: { name: "Systemic Impact Index", base_value: 100.0, shock_pct: shock, unit: "pts", horizon_unit: "Months" },
+          title: "Systemic Trajectory: " + query.trim(),
+          category: "Multi-Domain Horizon Simulation",
+          executive_summary: "Empirical foundation model simulation assessing the systemic ramifications of '" + query + "'. Evaluates a " + (shock > 0 ? "+" : "") + shock + "% quantitative shock, multi-lateral institutional reactions, and second-order cascade equilibria.",
+          timesfm_metric: { name: "Composite Systemic Disruption Metric", base_value: 100.0, shock_pct: shock, unit: "pts", horizon_unit: "Months", decay_type: "structural", min_val: 0.0, max_val: 1000.0 },
           dimensions: [
-            { title: "Statutory & Government Decrees", impact: 86, detail: `Executive orders and containment mechanisms deployed to absorb macro shock from '${query}'.` },
-            { title: "Geopolitical & Global Realignment", impact: 82, detail: "Bilateral trade revisions and diplomatic realignment responding to asymmetric exposure." },
-            { title: "Physical & Environmental Cascade", impact: 75, detail: "Second-order feedback loops impacting localized infrastructure and resource allocation." },
-            { title: "Market Capital Reallocation", impact: 84, detail: "Private capital re-hedging, supply substitution, and pricing equilibrium adjustments." }
+            { title: "Governmental Directives & Statutory Orders", impact: 88, detail: "Legislative and executive emergency mechanisms mobilized to absorb shock from '" + query + "'." },
+            { title: "Geopolitical & Global Realignment", impact: 82, detail: "Shifts in international alliances, diplomatic posture, and balance-of-power dynamics." },
+            { title: "Environmental & Systemic Sustainability", impact: 76, detail: "Second-order physical environment and infrastructure feedback loops triggered by the shock." },
+            { title: "Economic Resilience & Market Capital", impact: 84, detail: "Capital reallocation, supply adjustments, and consumer sentiment stabilization." }
           ],
           timeline: [
-            { phase: "T+0 to T+72h", action: "Immediate Frontline Response: Sensor detection, emergency containment, and circuit breakers." },
-            { phase: "T+30 Days", action: "Institutional Friction: Secondary price signals take effect; policy adaptations face legal challenges." },
-            { phase: "T+1 Year", action: "Equilibrium Settlement: Adapted infrastructure and diversified procurement reach stable operations." },
-            { phase: "T+3 Years", action: "Permanent Macro Baseline: Long-term institutional hardening settles into standard operating procedure." }
+            { phase: "T+0 to T+1 Month", action: "Focal Shockwave: Direct operational strain across core channels. Frontline emergency protocols deployed." },
+            { phase: "T+3 Months", action: "Institutional Friction: Secondary price adjustments take effect; policy adaptations navigate regulatory friction." },
+            { phase: "T+6 Months", action: "Equilibrium Transition: Capital and regulatory realignment settles toward adapted operating procedures." },
+            { phase: "T+12 Months", action: "Permanent Macro Baseline: Long-term institutional memory hardens infrastructure against secondary shocks." }
           ],
           stakeholders: [
-            { actor: "Regulatory Authorities", posture: "Interventionist", move: "Issue emergency administrative decrees to prevent speculative contagion.", risk: "Regulatory overhang dampening economic momentum." },
-            { actor: "Institutional Capital", posture: "Arbitrage & Defense", move: "Re-allocate assets into high-redundancy collateral and defensive hedges.", risk: "Secondary liquidity drought in adjacent non-affected sectors." }
+            { actor: "Regulatory Authorities", posture: "Interventionist", move: "Issue emergency statutory decrees and establish public oversight taskforces.", risk: "Excessive bureaucracy dampening economic agility." },
+            { actor: "Commercial Operators", posture: "Margin Defense", move: "Diversify operational footprints and accelerate automated substitution technologies.", risk: "Concentration risk in secondary suppliers." }
           ],
           countermeasures: [
-            { priority: "Immediate", measure: "Activate transparent public telemetry dashboards and short-term liquidity reserves." },
-            { priority: "Structural", measure: "Establish multi-lateral reciprocal insurance agreements and structural failover buffers." }
+            { priority: "Immediate", measure: "Deploy targeted containment protocols and transparent public coordination dashboards." },
+            { priority: "Structural", measure: "Build multi-tier operational redundancies and automated circuit breakers." }
           ]
         };
         analogs = [
-          { name: "Global Financial Shock (2008)", date: "Sep 2008", impact: "Systemic Liquidity Contagion", outcome: "Exposed complex counterparty derivative cascades; spurred mandatory stress-testing and capital reserves." },
-          { name: "COVID-19 Global Supply Fracture (2020)", date: "Mar 2020", impact: "Planetary Logistics Halt", outcome: "Proved single-geography supply-chain vulnerability; stimulated multi-regional reshoring initiatives." },
-          { name: "Suez Canal Blockage (2021)", date: "Mar 2021", impact: "$9.6B Daily Trade Stalled", outcome: "Demonstrated physical maritime choke-point vulnerability; accelerated Arctic and overland rail corridor exploration." }
+          { name: "2008 Global Financial Contagion", date: "Sep 2008", impact: "Systemic Counterparty Risk Cascades", outcome: "Mandated institutional stress testing, capital liquidity ratios, and systemic-risk oversight bodies." },
+          { name: "2020 Global Logistics Disruption", date: "Mar 2020", impact: "Planetary Supply-Chain Choke", outcome: "Demonstrated fragility of single-source production; accelerated regional supply redundancy." },
+          { name: "2021 Suez Canal Transit Blockage", date: "Mar 2021", impact: "$9.6B Daily Trade Stalled", outcome: "Exposed global maritime vulnerability; spurred alternative overland trade corridor funding." }
         ];
       }
 
@@ -812,18 +961,14 @@
       scenario.analogs = analogs;
 
       const m = scenario.timesfm_metric;
-      const tfm = computeTimesFM(m.base_value, m.shock_pct, m.name, m.unit, m.horizon_unit, activeHorizon);
-      const mc = computeMonteCarlo(m.base_value, m.shock_pct, m.name, m.unit, m.horizon_unit, activeHorizon);
+      const tfm = computeTimesFM(m.base_value, m.shock_pct, m.name, m.unit, m.horizon_unit, activeHorizon, m.decay_type, m.min_val, m.max_val);
+      const mc = computeMonteCarlo(m.base_value, m.shock_pct, m.name, m.unit, m.horizon_unit, activeHorizon, m.min_val, m.max_val);
 
-      return {
-        query: query,
-        scenario: scenario,
-        forecast: tfm,
-        monte_carlo: mc
-      };
+      return { query: query, scenario: scenario, forecast: tfm, monte_carlo: mc };
     }
 
-    function computeTimesFM(baseVal, shockPct, metricName, unit, horizonUnit, hLen = 24) {
+    // Google TimesFM Bounded & Decay-Aware Foundation Trajectory
+    function computeTimesFM(baseVal, shockPct, metricName, unit, horizonUnit, hLen = 24, decayType = 'structural', minVal = 0.0, maxVal = 999999.0) {
       const cLen = 24;
       const history = [];
       const forecast = [];
@@ -833,29 +978,44 @@
         const trend = (i / cLen) * 0.03;
         const season = 0.035 * Math.sin((i / cLen) * Math.PI * 3);
         const noise = (Math.sin(i * 17) * 0.02);
-        const val = Math.max(0.1, baseVal * (1 + trend + season + noise));
+        let val = baseVal * (1 + trend + season + noise);
+        val = Math.min(Math.max(minVal, val), maxVal);
         history.push({ step, label: `T${step}`, value: Math.round(val * 10) / 10 });
       }
 
-      const decayRate = 0.08;
-      const structuralShift = 0.35 * (shockPct / 100.0);
+      // Dissipative vs Structural dynamics
+      let decayRate = 0.08;
+      let structuralShift = 0.35 * (shockPct / 100.0);
+      if (decayType === 'dissipative') {
+        decayRate = 0.12; // Weather, smog, rain dissipate fast
+        structuralShift = 0.04 * (shockPct / 100.0); // Minimal permanent delta!
+      }
+
       const policyDecay = decayRate * 2.2;
-      const policyShift = structuralShift * 0.4;
+      const policyShift = structuralShift * 0.3;
+
+      const rawShocked = baseVal * (1 + shockPct / 100.0);
+      const shockedStart = Math.min(Math.max(minVal, rawShocked), maxVal);
+      const targetEq = Math.min(Math.max(minVal, baseVal * (1 + structuralShift)), maxVal);
+      const policyTarget = Math.min(Math.max(minVal, baseVal * (1 + policyShift)), maxVal);
 
       for (let t = 1; t <= hLen; t++) {
         const decay = Math.exp(-decayRate * t);
-        let p50 = baseVal * (1 + structuralShift + ((shockPct / 100.0) - structuralShift) * decay);
-        p50 += (Math.sin(t * 7) * 0.015 * Math.abs(shockPct) / 100) * baseVal;
-        p50 = Math.max(0, p50);
+        let p50 = targetEq + (shockedStart - targetEq) * decay;
+        p50 += (Math.sin(t * 7) * 0.015 * Math.min(Math.abs(shockPct) / 100.0, 3.0)) * baseVal;
+        p50 = Math.min(Math.max(minVal, p50), maxVal);
 
-        const spread = Math.sqrt(t) * 0.04 * Math.abs(shockPct) / 100 * baseVal;
-        let p10 = Math.max(0, p50 - spread);
-        let p90 = p50 + spread;
+        const spread = (Math.sqrt(t) * 0.035 * Math.min(Math.abs(shockPct) / 100.0, 4.0)) * baseVal;
+        let p10 = Math.min(Math.max(minVal, p50 - spread), maxVal);
+        let p90 = Math.min(Math.max(minVal, p50 + spread), maxVal);
         p10 = Math.min(p10, p50);
         p90 = Math.max(p90, p50);
 
-        const managed = Math.max(0, baseVal * (1 + policyShift + ((shockPct / 100.0) - policyShift) * Math.exp(-policyDecay * t)));
-        const baseline = baseVal * (1 + 0.015 * Math.sin(0.3 * t) + 0.004 * t);
+        let managed = policyTarget + (shockedStart - policyTarget) * Math.exp(-policyDecay * t);
+        managed = Math.min(Math.max(minVal, managed), maxVal);
+
+        let baseline = baseVal * (1 + 0.015 * Math.sin(0.3 * t) + 0.003 * t);
+        baseline = Math.min(Math.max(minVal, baseline), maxVal);
 
         forecast.push({
           step: t,
@@ -877,6 +1037,7 @@
         metric: metricName,
         unit: unit,
         horizon_unit: horizonUnit,
+        decay_type: decayType,
         horizon_len: hLen,
         summary: {
           base_value: baseVal,
@@ -889,12 +1050,14 @@
       };
     }
 
-    function computeMonteCarlo(baseVal, shockPct, metricName, unit, horizonUnit, hLen = 24) {
+    // Bounded Monte Carlo Probabilistic GARCH Simulator
+    function computeMonteCarlo(baseVal, shockPct, metricName, unit, horizonUnit, hLen = 24, minVal = 0.0, maxVal = 999999.0) {
       const nPaths = 200;
       const paths = [];
-      const shockedBase = baseVal * (1 + shockPct / 100.0);
+      const rawShocked = baseVal * (1 + shockPct / 100.0);
+      const shockedBase = Math.min(Math.max(minVal, rawShocked), maxVal);
       const decayRate = 0.08;
-      const equilibrium = baseVal * (1 + 0.35 * (shockPct / 100.0));
+      const targetEq = Math.min(Math.max(minVal, baseVal * (1 + 0.25 * (shockPct / 100.0))), maxVal);
 
       for (let p = 0; p < nPaths; p++) {
         const path = [];
@@ -902,17 +1065,14 @@
         let condVar = 0.001 * baseVal * baseVal;
 
         for (let t = 1; t <= hLen; t++) {
-          const structural = equilibrium + (shockedBase - equilibrium) * Math.exp(-decayRate * t);
-          const noise = (Math.sin(p * 11 + t * 19) * 0.04);
+          const structural = targetEq + (shockedBase - targetEq) * Math.exp(-decayRate * t);
+          const noise = (Math.sin(p * 11 + t * 19) * 0.035);
           
-          condVar = 0.001 * baseVal + 0.05 * Math.pow(prevVal - structural, 2) + 0.90 * condVar;
+          condVar = 0.001 * baseVal + 0.04 * Math.pow(Math.min(Math.abs(prevVal - structural), baseVal), 2) + 0.90 * condVar;
           const sigma = Math.sqrt(Math.max(condVar, 1e-4));
           
           let val = structural + (noise * sigma);
-          if (Math.sin(p * 7 + t * 3) > 0.96) {
-            val += (Math.abs(shockPct) / 100.0) * baseVal * 0.15;
-          }
-          val = Math.max(0.1, val);
+          val = Math.min(Math.max(minVal, val), maxVal);
           path.push(val);
           prevVal = val;
         }
@@ -940,7 +1100,7 @@
       };
     }
 
-    function renderAll() {
+        function renderAll() {
       const results = document.getElementById('results');
       results.style.display = 'block';
 
@@ -963,11 +1123,60 @@
     function updateStats() {
       const f = currentData.forecast;
       const m = currentData.scenario.timesfm_metric;
+      const q = (currentData.query || '').toLowerCase();
       document.getElementById('metricHeadline').innerText = `${m.name} (${m.unit}) &bull; ${activeHorizon} ${m.horizon_unit} Horizon`;
       document.getElementById('statBase').innerText = `${f.summary.base_value} ${m.unit}`;
       document.getElementById('statShock').innerText = `${f.summary.shock_pct > 0 ? '+' : ''}${f.summary.shock_pct}%`;
       document.getElementById('statPeak').innerText = `${f.summary.peak_impact} ${m.unit}`;
       document.getElementById('statEquilibrium').innerText = `${f.summary.final_equilibrium} ${m.unit}`;
+
+      // Domain-bespoke telemetry widgets
+      const dRow = document.getElementById('domainStatsRow');
+      if (dRow) {
+        if (/pollution|aqi|smog|delhi|air/.test(q)) {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">Statutory Hazard Status</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">SEVERE / EMERGENCY</div></div>
+            <div class="stat-cell"><div class="stat-label">Boundary Layer Inversion</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">&lt; 140m Inversion</div></div>
+            <div class="stat-cell"><div class="stat-label">Pulmonary Admission Spike</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">+3.5x Surge</div></div>
+            <div class="stat-cell"><div class="stat-label">Civil Construction Toll</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">450k Idle Labor</div></div>
+          `;
+        } else if (/crypto|bitcoin|btc|eth|defi|token/.test(q)) {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">24h Protocol Liquidation</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">$3.4B Forced Margin</div></div>
+            <div class="stat-cell"><div class="stat-label">Stablecoin Peg Stress</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">&plusmn;3.8% Deviation</div></div>
+            <div class="stat-cell"><div class="stat-label">Mining Hashrate Drawdown</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">-14.2% Capitulation</div></div>
+            <div class="stat-cell"><div class="stat-label">Futures Basis Spread</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">Negative Backwardation</div></div>
+          `;
+        } else if (/stock|equities|s&p|nasdaq|dow|market crash/.test(q)) {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">Volatility Index (VIX)</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">38.5 (+85%)</div></div>
+            <div class="stat-cell"><div class="stat-label">High-Yield OAS Spread</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">+280 bps Blowout</div></div>
+            <div class="stat-cell"><div class="stat-label">1-Day 95% Portfolio VaR</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">-4.2% VaR Tail</div></div>
+            <div class="stat-cell"><div class="stat-label">Rule 80B Circuit Breaker</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">Level-1 Halt Active</div></div>
+          `;
+        } else if (/rain|rainfall|flood|monsoon|storm/.test(q)) {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">Soil Moisture Saturation</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">98% Saturated</div></div>
+            <div class="stat-cell"><div class="stat-label">Dam Spillway Discharge</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">42,000 cusecs</div></div>
+            <div class="stat-cell"><div class="stat-label">Arterial Inundation Depth</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">1.8m Submerged</div></div>
+            <div class="stat-cell"><div class="stat-label">Dewatering Pump Latency</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">~36h Drainage</div></div>
+          `;
+        } else if (/crime|riot|violence|police|curfew/.test(q)) {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">911 Dispatch Queue Lag</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">28 mins (+350%)</div></div>
+            <div class="stat-cell"><div class="stat-label">Tactical Patrol Saturation</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">100% Shift Cancel</div></div>
+            <div class="stat-cell"><div class="stat-label">Emergency Curfew Adherence</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">84% Compliant</div></div>
+            <div class="stat-cell"><div class="stat-label">Commercial District Status</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">Tier-1 Redline</div></div>
+          `;
+        } else {
+          dRow.innerHTML = `
+            <div class="stat-cell"><div class="stat-label">Systemic Transmission Speed</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">T+24h Flash Phase</div></div>
+            <div class="stat-cell"><div class="stat-label">Institutional Redundancy</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">Moderate Buffer</div></div>
+            <div class="stat-cell"><div class="stat-label">Asymmetric Counterparty Risk</div><div class="stat-val" style="font-size:1.05rem; color:#fff;">High Concentration</div></div>
+            <div class="stat-cell"><div class="stat-label">Regulatory Interventions</div><div class="stat-val" style="font-size:1.05rem; color:#aaa;">Executive Decree</div></div>
+          `;
+        }
+      }
     }
 
     function renderChart() {

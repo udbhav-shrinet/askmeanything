@@ -72,12 +72,19 @@ def analyze(req: ScenarioRequest):
     horizon_len = req.horizon_len or 24
 
     # 3. Base TimesFM Forecast
+    decay_type = m.get("decay_type", "structural")
+    min_val = float(m.get("min_val", 0.0))
+    max_val = float(m["max_val"]) if m.get("max_val") is not None else float("inf")
+
     forecast_res = forecast_engine.forecast_scenario(
         base_val=base_val,
         shock_pct=shock_pct,
         metric_name=metric_name,
         unit=unit,
-        horizon_unit=horizon_unit
+        horizon_unit=horizon_unit,
+        decay_type=decay_type,
+        min_val=min_val,
+        max_val=max_val
     )
 
     # 4. Optional Monte Carlo simulation
