@@ -27,9 +27,12 @@ class ScenarioRequest(BaseModel):
 
 @app.get("/")
 def serve_index():
-    index_path = os.path.join(static_dir, "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path)
+    root_index = os.path.join(os.path.dirname(__file__), "index.html")
+    if os.path.exists(root_index):
+        return FileResponse(root_index)
+    static_index = os.path.join(static_dir, "index.html")
+    if os.path.exists(static_index):
+        return FileResponse(static_index)
     return {"message": "AskMeAnything API is active."}
 
 @app.get("/api/health")

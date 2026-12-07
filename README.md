@@ -2,7 +2,10 @@
 
 > Enter any hypothetical scenario. **Google TimesFM** forecasts the quantitative trajectory while **Adaptive AI** synthesizes dynamic government, geopolitical, ecological, and economic impacts.
 
+🌐 **Live Web Application:** [https://udbhav-shrinet.github.io/askmeanything/](https://udbhav-shrinet.github.io/askmeanything/)
+
 ![UI Aesthetic](https://img.shields.io/badge/UI-Notion%20Dark%20Minimal-8b5cf6)
+![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-brightgreen)
 ![Engine](https://img.shields.io/badge/Forecasting-Google%20TimesFM%20v3.0-06b6d4)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Uvicorn-10b981)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
