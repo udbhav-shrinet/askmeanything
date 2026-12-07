@@ -1,29 +1,36 @@
-"""AskMeAnything: Google TimesFM Scenario Forecaster with Dynamic AI Perspectives.
-FastAPI backend providing REST APIs and serving the minimal single-page interface.
+"""AskMeAnything: Google TimesFM & Monte Carlo Scenario Forecaster with Dynamic AI Analysis.
+FastAPI backend providing REST APIs, Monte Carlo simulation, and serving the black/white minimal interface.
 """
 import os
-from fastapi import FastAPI, HTTPException
+import json
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from typing import Optional
+
 from forecast_engine import TimesFMForecastEngine
 from scenario_ai import analyze_hypothetical_scenario
+from monte_carlo_engine import MonteCarloForecastEngine, MonteCarloConfig
 
 app = FastAPI(
     title="AskMeAnything",
-    description="Hypothetical scenario forecasting using Google's TimesFM and adaptive multi-domain AI.",
-    version="1.0.0"
+    description="Advanced counterfactual scenario forecasting with TimesFM, Monte Carlo, and dynamic AI.",
+    version="2.0.0"
 )
 
-forecast_engine = TimesFMForecastEngine(context_len=30, horizon=24)
+forecast_engine = TimesFMForecastEngine(context_len=24, horizon=24)
+mc_engine = MonteCarloForecastEngine(MonteCarloConfig(n_paths=200, context_len=24, horizon_len=24))
 
-# Mount static files
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 class ScenarioRequest(BaseModel):
     query: str
+    n_paths: Optional[int] = 200
+    horizon_len: Optional[int] = 24
+    use_monte_carlo: Optional[bool] = True
 
 @app.get("/")
 def serve_index():
@@ -40,9 +47,10 @@ def health_check():
     return {
         "status": "healthy",
         "service": "AskMeAnything",
+        "version": "2.0.0",
         "timesfm_backend": forecast_engine.backend,
-        "model_status": forecast_engine.model_status,
-        "torch_available": forecast_engine.torch_available,
+        "monte_carlo_enabled": True,
+        "theme": "black-white-minimal"
     }
 
 @app.post("/api/analyze")
@@ -54,14 +62,16 @@ def analyze(req: ScenarioRequest):
     # 1. AI analyzes scenario & extracts dynamic metric + multidimensional facets
     scenario_res = analyze_hypothetical_scenario(query)
     
-    # 2. TimesFM forecasts time series trajectory & quantile envelope
+    # 2. Extract metrics
     m = scenario_res.get("timesfm_metric", {})
     base_val = float(m.get("base_value", 100.0))
     shock_pct = float(m.get("shock_pct", 50.0))
     metric_name = m.get("name", "Composite Impact Index")
     unit = m.get("unit", "pts")
     horizon_unit = m.get("horizon_unit", "Months")
+    horizon_len = req.horizon_len or 24
 
+    # 3. Base TimesFM Forecast
     forecast_res = forecast_engine.forecast_scenario(
         base_val=base_val,
         shock_pct=shock_pct,
@@ -70,10 +80,32 @@ def analyze(req: ScenarioRequest):
         horizon_unit=horizon_unit
     )
 
+    # 4. Optional Monte Carlo simulation
+    mc_res = None
+    if req.use_monte_carlo:
+        try:
+            mc_config = MonteCarloConfig(
+                n_paths=min(req.n_paths or 200, 500),
+                context_len=24,
+                horizon_len=horizon_len
+            )
+            custom_mc = MonteCarloForecastEngine(mc_config)
+            mc_res = custom_mc.generate_paths(
+                base_val=base_val,
+                shock_pct=shock_pct,
+                metric_name=metric_name,
+                unit=unit,
+                horizon_unit=horizon_unit
+            )
+        except Exception as e:
+            # Fallback if Monte Carlo fails
+            print(f"Monte Carlo simulation error: {e}")
+
     return {
         "query": query,
         "scenario": scenario_res,
-        "forecast": forecast_res
+        "forecast": forecast_res,
+        "monte_carlo": mc_res
     }
 
 if __name__ == "__main__":
